@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+  <meta http-equiv="CONTENT-TYPE" content="text/html; charset=UTF-8">
+  <title>Hello, World!</title>
+  <style>
+  * {
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    width: 100%;
+    height: 100vh;
+    
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    
+    background-color: #5e312d;
+  }
+  canvas {
+    border: 2px solid black;
+  }
+  
+  h2 {
+    color: gold;
+  }
+  
+  .moveBtn {
+    width: 100%;
+    height: auto;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  button {
+    width: 100px;
+    height: 50px;
+    font-size: 2rem;
+    background-color: tan;
+    
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: none;
+  }
+  
+  button:active {
+    background-color: #bda27e;
+  }
+  
+  #startmenu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    
+    background-color: tan;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  </style>
+</head>
+<body>
+  <div id="startmenu">
+    <h1>Block Drop</h1>
+    <h2>Your Score: <span id="menuscore"></span></h2>
+    <button onclick="startGame()">Start</button>
+  </div>
+  <div id="stats">
+    <h2>Health: <span id="health"></span></h2>
+    <h2>Score: <span id="score"></span></h2>
+  </div>
+  <canvas id="canvas"></canvas>
+  
+  <div class="moveBtn">
+  <button id="left"><</button>
+    <button id="right">></button>
+  </div>
+  
+  <script>
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  const btn = document.querySelectorAll("button");
+  const healthBar = document.getElementById("health");
+  const score = document.getElementById("score");
+  const menuScore = document.getElementById("menuscore");
+  const mainMenu = document.getElementById("startmenu");
+  const WINDOW_WIDTH = 320;
+  const WINDOW_HEIGHT = 400;
+  
+  canvas.width = WINDOW_WIDTH;
+  canvas.height = WINDOW_HEIGHT;
+  canvas.style.borderRadius = 10 + 'px';
+  canvas.style.backgroundColor = "tan";
+    
+  let gameState = null; 
+    
+  let lastTime;
+    
+  let healthTotal = 100;
+  let scoreTotal = 0;
+    
+  health.textContent = `${healthTotal}`;
+  score.textContent = `${scoreTotal}`;
+  
+  class Player {
+    constructor(WINDOW_WIDTH, WINDOW_HEIGHT){
+      this.width = 64;
+      this.height = 8;
+      
+      this.position_x = (WINDOW_WIDTH - this.width) / 2;
+      this.position_y = (WINDOW_HEIGHT - this.height) - 15;
+      
+      this.speed = 300;
+      
+      this.heldButton = null;
+      
+      this.movement();
+    }
+    
+    movement(){
+      btn.forEach((button) => {
+        button.addEventListener("pointerdown", () => {
+          this.heldButton = button.id;
+        });
+        
+        button.addEventListener("pointerup", () => {
+          this.heldButton = null;
+        })
+      });
+    }
+    
+    draw(ctx){
+      ctx.fillStyle = "red";
+      ctx.fillRect(this.position_x, this.position_y, this.width, this.height);
+    }
+    
+    update(dt){
+      if (this.heldButton === "left") this.position_x -= this.speed * dt;
+      if (this.heldButton === "right") this.position_x += this.speed * dt;
+      
+      if (this.position_x < 0 || this.position_x + this.width > WINDOW_WIDTH) {
+        this.heldButton = null;
+      }
+    }
+  }
+  
+    class Enemy {
+      constructor(WINDOW_WIDTH, WINDOW_HEIGHT, player, spawnAnchor) {
+        this.width = 16;
+        this.height = 16;
+        
+        this.position_x = this.ran;
+        this.position_y = 0;
+        
+        this.speed = 300;
+        
+        this.velocity = 1;
+        
+        this.colors = ["blue", "red", "yellow"];
+        
+        this.reset();
+        this.resetOnAnchor();
+        this.randomNum();
+        this.pickRanColor();
+        this.colorPicker(this.colors, this.num);
+      }
+      
+      pickRanColor(){
+        this.num = Math.floor(Math.random() * this.colors.length);
+        this.colorChose = this.colorPicker(this.colors, this.num);
+        
+      }
+      
+      colorPicker(color, num){
+        
+        switch(num){
+          case 0:
+              return this.colors[0];
+          case 1:
+              return this.colors[1];
+          case 2:
+              return this.colors[2];
+          default:
+              return "black";
+        }
+      }
+      randomNum(){
+        return Math.floor(Math.random() * 10);
+      }
+      reset(){
+        this.ran = Math.floor(Math.random() * ((WINDOW_WIDTH - this.width) - 0 + 1));
+        this.pickRanColor();
+        this.position_x = this.ran;
+        this.position_y = 0;
+      }
+      
+      resetOnAnchor(){
+        this.position_x = spawnAnchor.position_x + this.width / 2;
+        this.position_y = spawnAnchor.position_y;
+        this.pickRanColor();
+      }
+      
+      draw(ctx){
+        ctx.fillStyle = this.colorChose;
+        ctx.fillRect(this.position_x, this.position_y, this.width, this.height);
+      }
+      
+      update(dt){
+        this.position_y += this.speed * this.velocity * dt;
+        
+        if (this.position_y + this.height > player.position_y &&
+        this.position_x + this.width > player.position_x &&
+        this.position_x < player.position_x + player.width){
+          scoreTotal += 1;
+          score.textContent = `${scoreTotal}`;
+          if (this.randomNum() < 4) {
+            this.resetOnAnchor();
+          } else {
+            this.reset();
+          }
+        }
+          
+        if (this.position_y + this.height > WINDOW_HEIGHT){
+          healthTotal -= 25;
+          health.textContent = `${healthTotal}`;
+          if (this.randomNum() < 4 && this.randomNum() > 0) {
+            this.resetOnAnchor();
+          } else {
+            this.reset();
+          }
+        }
+      }
+    }
+  
+    class SpawnAnchor {
+      constructor(WINDOW_WIDTH, WINDOW_HEIGHT, enemy) {
+        this.width = 32;
+        this.height = 16;
+        
+        this.position_x = (WINDOW_WIDTH - this.width) / 2;
+        this.position_y = 100;
+        
+        this.speed = 200;
+        
+        this.sway = 2;
+      }
+      
+      draw(ctx){
+        ctx.fillStyle = "green";
+        ctx.fillRect(this.position_x, this.position_y, this.width, this.height);
+      }
+      
+      update(dt) {
+        this.position_x += this.speed * this.sway * dt;
+        if (this.position_x < 0) {
+          this.position_x = 0;
+          this.speed = -this.speed;
+        }
+        if (this.position_x + this.width > WINDOW_WIDTH){
+          this.position_x = WINDOW_WIDTH - this.width;
+          this.speed = -this.speed;
+        }
+      }
+    }
+    
+   function startGame(){
+     gameState = "playing";
+     lastTime = performance.now();
+     mainMenu.style.visibility = "hidden";
+     requestAnimationFrame(gameLoop);
+   }
+    
+    function endGame(){
+      lastTime;
+      healthTotal = 100;
+      health.textContent = `${healthTotal}`;
+      menuScore.textContent = `${scoreTotal}`;
+      scoreTotal = 0;
+      mainMenu.style.visibility = "visible";
+      gameState = null;
+    }
+   
+  const player = new Player(WINDOW_WIDTH, WINDOW_HEIGHT);
+  const spawnAnchor = new SpawnAnchor(WINDOW_WIDTH, WINDOW_HEIGHT);
+  const enemy = new Enemy(WINDOW_WIDTH, WINDOW_HEIGHT, player, spawnAnchor);
+  
+  function gameLoop(timestamp){
+    
+    const dt = (timestamp - lastTime) / 1000;
+    lastTime = timestamp
+    ctx.clearRect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT)
+    
+    player.draw(ctx);
+    enemy.draw(ctx);
+    spawnAnchor.draw(ctx);
+   
+    player.update(dt);
+    enemy.update(dt);
+    spawnAnchor.update(dt);
+    
+    if (healthTotal === 0) {
+      endGame();
+      return;
+    }
+    
+    requestAnimationFrame(gameLoop);
+  }
+     
+  if (!gameState) {
+    mainMenu.style.visibility = "visible";
+  }
+  </script>
+</body>
+</html>
