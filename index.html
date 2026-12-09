@@ -138,6 +138,8 @@
 
         let gameState = null;
 
+        
+
         const startButtonClicked = new Audio("./BlockDropSFX/StartButtonClicked.wav");
         const hover = new Audio("./BlockDropSFX/ButtonHover.wav");
         const collected = new Audio("./BlockDropSFX/BlockCollected.wav");
@@ -146,7 +148,9 @@
 
         document.querySelector(".startBtn").addEventListener("mouseenter", () => {
             hover.currentTime = 0;
-            hover.play();
+            hover.play().catch((err) => {
+                console.log("Error playing", err);
+                })
         })
 
         canvas.width = WINDOW_WIDTH;
@@ -226,6 +230,7 @@
 
         class Anchor {
             constructor(WINDOW_WIDTH, WINDOW_HEIGHT) {
+
                 this.width = 32;
                 this.height = 8;
                 this.position_x = (WINDOW_WIDTH - this.width) / 2;
@@ -312,6 +317,9 @@
                     this.position_y = 0;
                     
                     healthTotal -= 10;
+                    if (healthTotal < 10) {
+                        fell.muted = true;
+                    }
                     health.textContent = `${healthTotal}`;
                     this.resetToTop();
                 }
@@ -338,6 +346,7 @@
             startMenu.style.visibility = "hidden";
             hudVisibility(true);
             startButtonClicked.play();
+            fell.muted = false;
             requestAnimationFrame(gameLoop);
         }
 
@@ -374,10 +383,13 @@
             ctx.fillStyle = 'lightgray';
             ctx.fillRect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
 
+            
+
             player.draw(ctx);
             anchor.draw(ctx);
             enemy.draw(ctx);
-            
+
+
             player.update(dt);
             anchor.update(dt);
             enemy.update(dt);
