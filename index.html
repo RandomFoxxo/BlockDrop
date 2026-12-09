@@ -35,9 +35,15 @@
             height: 50px;
             margin: 15px;
 
+
             background-color: lightgreen;
             border-radius: 10px;
             font-size: 2rem;
+
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: none;
         }
 
         .left:active, .right:active {
@@ -101,13 +107,12 @@
             <h3>PC: a - left d - right</h3>
             <h3>Mobile: < - left > - right</h3>
         </div>
-      
         <canvas id="canvas"></canvas>
-      
         <div class="controls">
             <button class="left"><</button>
             <button class="right">></button>
         </div>
+        
     </div>
 
     <script>
@@ -132,9 +137,13 @@
 
         let gameState = null;
 
+
+
         canvas.width = WINDOW_WIDTH;
         canvas.height = WINDOW_HEIGHT;
 
+
+        
         class Player {
             constructor(WINDOW_WIDTH, WINDOW_HEIGHT) {
                 this.width = 64;
@@ -154,6 +163,7 @@
                 //mobile controls
                 leftCtrl.addEventListener("pointerdown", () => {
                     this.isHeld = "left";
+                    
                 }) 
 
                 leftCtrl.addEventListener("pointerup", () => {
@@ -162,11 +172,13 @@
 
                 rightCtrl.addEventListener("pointerdown", () => {
                     this.isHeld = "right";
+                    
                 }) 
 
                 rightCtrl.addEventListener("pointerup", () => {
                     this.isHeld = null;
                 })
+
 
                 //pc controls
                 window.addEventListener('keydown', (e) => {
@@ -210,12 +222,14 @@
 
         class Anchor {
             constructor(WINDOW_WIDTH, WINDOW_HEIGHT) {
+
                 this.width = 32;
                 this.height = 8;
                 this.position_x = (WINDOW_WIDTH - this.width) / 2;
                 this.position_y = WINDOW_HEIGHT / 4;
 
                 this.speed = 200;
+
             }
 
             draw(ctx) {
@@ -246,6 +260,7 @@
 
                 this.speed = 400;
                 this.resetToTop();
+                
             }
 
             resetToTop(){
@@ -258,6 +273,7 @@
                 } else {
                     this.position_y = 0;
                 }
+                
             }
 
             draw(ctx)  {
@@ -317,11 +333,14 @@
             requestAnimationFrame(gameLoop);
         }
 
+
+
         if (!gameState) {
             startMenu.style.visibility = "visible";
             hudVisibility(false);
         } 
-    
+        
+
         function endGame() {
             lastTime;
             healthTotal = 100;
@@ -333,7 +352,6 @@
             hudVisibility(false);
             gameState = null;
         }
-      
         function gameLoop(timestamp){
             let dt = (timestamp - lastTime) / 1000;
             lastTime = timestamp;
@@ -344,20 +362,25 @@
                 endGame();
                 return;
             }
-          
             ctx.fillStyle = 'lightgray';
             ctx.fillRect(0, 0, WINDOW_WIDTH, WINDOW_HEIGHT);
+
+            
 
             player.draw(ctx);
             anchor.draw(ctx);
             enemy.draw(ctx);
-          
+
+
             player.update(dt);
             anchor.update(dt);
             enemy.update(dt);
 
             requestAnimationFrame(gameLoop);
         }
+
+        
+
     </script>
 </body>
 </html>
